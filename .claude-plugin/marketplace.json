@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "weak-crypto-scan",
+  "description": "The weak-crypto-scan skill for Claude: find weak, legacy or misused cryptography in source code.",
+  "owner": {
+    "name": "Sandeep Gupta"
+  },
+  "plugins": [
+    {
+      "name": "weak-crypto-scan",
+      "source": "./",
+      "description": "Find weak, legacy or misused cryptography in source code. A fast regex scanner for any branch of one or many git repositories, plus a triage method that turns its raw hits into verified findings.",
+      "category": "security",
+      "tags": ["security", "cryptography", "code-audit"]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# gitleaks configuration for this repository.
+#
+# What the default rules flag here is made up on purpose:
+#   - the sample projects under evals/ are deliberately vulnerable, hardcoded "keys" included;
+#   - the scanner's self-test carries sample lines with fake credentials (they all contain EXAMPLE);
+#   - one rule description lists API names (PasswordEncoder, Rfc2898DeriveBytes) that look like a key to a generic rule.
+# Anything else gitleaks reports in this repository is worth a look.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "sample projects that are vulnerable on purpose"
+paths = ['''(^|/)evals/[^/]+/files/''']
+
+[[allowlists]]
+description = "self-test sample lines and rule descriptions"
+regexTarget = "line"
+regexes = ['''EXAMPLE''', '''PasswordEncoder, Rfc2898DeriveBytes''']

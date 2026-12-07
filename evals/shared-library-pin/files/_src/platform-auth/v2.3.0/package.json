@@ -1,0 +1,8 @@
+{
+  "name": "@corp/platform-auth",
+  "version": "2.3.0",
+  "description": "Sign-in, session and service-to-service helpers shared by the backend services",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,6 @@
+# Same line endings on every platform: the shell scripts and the test projects must not turn into CRLF on Windows.
+* text=auto eol=lf
+
+# The demo project and the test projects under evals/ are deliberately vulnerable samples, not this project's own code.
+demo/** linguist-vendored
+evals/**/files/** linguist-vendored

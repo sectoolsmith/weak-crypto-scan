@@ -1,0 +1,14 @@
+{
+  "name": "weak-crypto-scan",
+  "displayName": "Weak Crypto Scan",
+  "description": "Find weak, legacy or misused cryptography in source code. A fast regex scanner for any branch of one or many git repositories, plus a triage method that turns its raw hits into verified findings.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Sandeep Gupta",
+    "url": "https://github.com/sk-gupta"
+  },
+  "homepage": "https://github.com/sectoolsmith/weak-crypto-scan",
+  "repository": "https://github.com/sectoolsmith/weak-crypto-scan",
+  "license": "MIT",
+  "keywords": ["security", "cryptography", "code-audit", "md5", "sha1", "jwt", "tls", "hardcoded-keys", "post-quantum"]
+}

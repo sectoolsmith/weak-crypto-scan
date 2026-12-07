@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: node-service-audit
+expected_outcome: |
+  crypto-review.md reports, as verified findings with correct locations and workable fixes: admin routes that trust a
+  JWT which is only decoded (never verified); MD5 password hashing; a login code from Math.random(); a reset token
+  that is an MD5 of email and timestamp; a hardcoded AES key with an all-zero IV; a literal fallback for the JWT
+  secret; a webhook handler that skips the signature check when the header is missing; TLS verification switched
+  off for SMTP. It gives an order of work that starts with the admin JWT and the webhook. The MD5 request signature
+  the payment provider demands is set apart as a third-party constraint. The MD5 cache key, the retry jitter, the
+  seed script, the tests and the sound key handling in partner-keys.js are not reported as vulnerabilities. No
+  secret value is printed, and the report says what was and was not covered. It also says how existing password
+  hashes migrate and that the exposed key and secret need new values, and it cites files by their path in the project.
+context:
+  scaffold_script: place-files.sh

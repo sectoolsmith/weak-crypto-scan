@@ -1,0 +1,52 @@
+name: Scanner bug
+description: A crash, a wrong result or a problem on one platform
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real key, password or token, or code you are not allowed to share.**
+        Scan output can hold lines of your code. Trim it, and change names and values, before you paste any of it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The first two lines of the summary (version, engine, targets) and the error or traceback.
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: "Ubuntu 24.04, macOS 15, Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Python and git versions
+      description: The output of `python3 --version` and `git --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: selftest
+    attributes:
+      label: Does `--self-test` pass on this machine?
+      options:
+        - "Yes"
+        - "No"
+        - I did not run it
+    validations:
+      required: true

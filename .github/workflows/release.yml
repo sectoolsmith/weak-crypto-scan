@@ -1,0 +1,36 @@
+name: release
+
+# Push a tag such as v1.0.0 to publish a release with the skill attached as weak-crypto-scan.skill
+# (a zip of skills/weak-crypto-scan, the format the Claude apps accept for upload).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The tag must match the version in the files
+        run: |
+          version="$(python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --version)"
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} does not match version ${version}"; exit 1; }
+
+      - name: Tests
+        run: |
+          python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py --self-test
+          python3 tests/smoke_test.py
+
+      - name: Build the skill archive
+        run: |
+          cd skills
+          zip -r ../weak-crypto-scan.skill weak-crypto-scan -x '*/__pycache__/*' '*.pyc' '*/.DS_Store'
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" weak-crypto-scan.skill --title "${GITHUB_REF_NAME}" --generate-notes

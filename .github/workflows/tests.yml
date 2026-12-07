@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scanner:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.14"]
+        include:
+          # the oldest supported Python. Hosted runners offer it for Linux only.
+          - os: ubuntu-latest
+            python: "3.9"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Self-test (every rule, with each regex engine)
+        run: python -W error skills/weak-crypto-scan/scripts/scan_weak_crypto.py --self-test
+
+      - name: End-to-end test on the sample projects
+        run: python tests/smoke_test.py

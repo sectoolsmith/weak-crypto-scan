@@ -1,0 +1,11 @@
+{
+  "name": "bookings-api",
+  "version": "1.8.0",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@corp/platform-auth": "git+ssh://git@git.corp.example/platform/platform-auth.git#v2.3.0"
+  }
+}

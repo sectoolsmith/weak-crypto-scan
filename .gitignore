@@ -1,0 +1,21 @@
+# Scan output. It can hold sensitive lines from the code that was scanned: never commit it.
+*.tsv
+
+# Results of `claude plugin eval` and of local test runs
+evals/results/
+*-workspace/
+.sample/
+
+# Built archives (attached to releases, not committed)
+*.skill
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# Local tools and editors
+.code-review-graph/
+.DS_Store
+.idea/
+.vscode/

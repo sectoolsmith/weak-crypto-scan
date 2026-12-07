@@ -1,0 +1,47 @@
+name: Noisy rule, missed pattern or new rule
+description: A rule flags harmless code, weak crypto goes unnoticed, or the triage guide gets a case wrong
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real key, password or token, or code you are not allowed to share.**
+        Change the names and make up the values. A made-up line that shows the same pattern is all we need.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this about?
+      options:
+        - A rule flagged a line that is harmless
+        - Weak or misused crypto was not flagged
+        - The triage guide gives a wrong or missing verdict
+        - The masking missed a secret-looking value
+        - A rule I would like to add
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The rule name from the second column of the output file, or "none".
+      placeholder: HASH_MD5
+  - type: input
+    id: language
+    attributes:
+      label: Language or library
+      placeholder: "Kotlin, javax.crypto"
+  - type: textarea
+    id: example
+    attributes:
+      label: A short made-up example
+      description: One to five lines that show the pattern. For a rule you propose, also give a line that must not match.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it harmless, or why is it a weakness?
+      description: For a rule you propose, say how many hits it adds on code you know and how many of them were worth reading.
+    validations:
+      required: true

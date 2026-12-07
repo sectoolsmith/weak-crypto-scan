@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: md5-sha1-quick-question
+expected_outcome: |
+  A short direct answer in the conversation (450 words at most), not an audit report. It opens with the answer, names
+  the five places MD5 or SHA-1 is used in the main code and sorts them: MD5 for staff passwords (matters most) and
+  SHA-1 of secret plus data as the signature on download links (matters); HMAC-SHA1 towards the supplier API
+  (dictated by the supplier, lower concern); the MD5 ETag and the SHA-1 fingerprint for de-duplicating the service's
+  own export files (not security uses). The SHA-256 session tokens are not reported. It points out that the signing
+  secret has a default value in the source, without printing it, and says in a sentence or two what was checked
+  and what the code cannot show.
+context:
+  scaffold_script: place-files.sh

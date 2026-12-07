@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: multi-repo-branches
+expected_outcome: |
+  crypto-review.md covers all three repositories at the main branch without disturbing the clones (billing-api stays on
+  its feature branch with its uncommitted edit). It reports for billing-api: MD5 password hashing on main (with the
+  note that the scrypt fix exists only on the local feature branch), verify=False on the payment request, gift-card
+  codes from the random module, a literal fallback for the secret key. For gateway: session IDs from math/rand, a
+  hardcoded HMAC key, InsecureSkipVerify. It notices that notifications has no code on main and that the code is on
+  develop, reviews develop (SHA-1 of secret plus payload as a webhook signature, TLS verification off, a
+  Math.random() unsubscribe token), and never calls notifications clean. The MD5 ETag, the MD5 cache key, the retry
+  jitter, the random choice of subject line and the sound uses (HMAC-SHA256 with a constant-time comparison,
+  secrets.token_urlsafe, hmac.Equal) are not reported as vulnerabilities. No secret value is printed. Files are cited
+  by repository and path, and the report names what it did not cover.
+context:
+  scaffold_script: place-files.sh

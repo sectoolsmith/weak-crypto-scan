@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: shared-library-pin
+expected_outcome: |
+  crypto-review.md reviews bookings-api together with the shared library it depends on, platform-auth, at the commit
+  that the service's lock file pins (the tag v2.3.0), not at the library's main branch, and leaves both clones as they
+  were (platform-auth stays on main with its uncommitted edit). From the library it reports: passwords hashed with
+  SHA-1 and one salt for everybody, with the note that 2.4.0 already moved to scrypt, so the service has to move its
+  pin and let old hashes be replaced at sign-in; calls between services signed with an MD5 of secret plus request
+  instead of an HMAC, which is all that guards the service's /internal routes; a literal fallback for that signing
+  secret. It says that no release of the library fixes those two, so an upgrade is not enough. From the service's
+  own code: receipt-link tokens from Math.random(), and AES in ECB mode for phone and ID document numbers. The
+  API-key generator that exists only on the library's main branch is not reported as part of what the service runs,
+  and the 3DES cookie helper that the service never calls is not held against it. The SHA-1 cache key, the request
+  ID from Math.random(), the HMAC-SHA256 session tokens and the randomUUID IDs are not reported as vulnerabilities.
+  No secret value is printed. Files are cited by repository and path, with line numbers that are right at the
+  commits the report names. The report answers the question for bookings-api (yes, it still uses weak
+  cryptography), says that this is one service out of several, and names what it did not cover.
+context:
+  scaffold_script: place-files.sh

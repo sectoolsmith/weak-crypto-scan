@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 752" width="870" height="752" role="img" aria-labelledby="demo-title demo-desc">
+<title id="demo-title">weak-crypto-scan: the scanner on the demo project</title>
+<desc id="demo-desc">Terminal output. scan_weak_crypto.py reads the default branch of a small demo project that is vulnerable on purpose and reports 18 raw hits from 15 rules: HASH_MD5, HASH_SHA1, HASH_OTHER, CIPHER_NOIV, CIPHER_ALGO, ECB, RSA, KEY_SIZE, MATH_RANDOM, JWT_DECODE, JWT_SIGN, TLS_OFF, PRIVKEY, SECRET_DEFAULT, HARD_KEY. A second command lists the 8 lines that rules of the kind 'weak' matched, each with its rule, file, line number and code. Values that look like secrets are shown as &lt;redacted:N&gt;.</desc>
+<style>
+.t{font-family:ui-monospace,"JetBrains Mono","IBM Plex Mono","Source Code Pro",monospace;font-size:13px;fill:#c9d1d9;white-space:pre}
+.p{fill:#3fb950}.c{fill:#f0f6fc;font-weight:600}.d{fill:#8b949e}.b{fill:#8b949e;font-size:12px}
+</style>
+<rect x="0.5" y="0.5" width="869" height="751" rx="10" fill="#0d1117" stroke="#30363d"/>
+<path d="M0.5 34 V10.5 a10 10 0 0 1 10 -10 H859 a10 10 0 0 1 10 10 V34 Z" fill="#161b22" stroke="#30363d"/>
+<circle cx="22" cy="17" r="6" fill="#ff5f56"/>
+<circle cx="42" cy="17" r="6" fill="#ffbd2e"/>
+<circle cx="62" cy="17" r="6" fill="#27c93f"/>
+<text class="t b" x="435" y="21" text-anchor="middle">demo/legacy-app, a small project that is vulnerable on purpose</text>
+<text class="t" x="24" y="58" xml:space="preserve"><tspan class="p">$ </tspan><tspan class="c">python3 scan_weak_crypto.py legacy-app --out hits.tsv</tspan></text>
+<text class="t" x="24" y="77" xml:space="preserve"><tspan>weak-crypto scan 1.0.0   engine=git   rules=56   redaction=on</tspan></text>
+<text class="t" x="24" y="96" xml:space="preserve"><tspan>targets: 1 scanned, 0 skipped, 0 failed   raw hits: 18   output: </tspan><tspan class="d">…/</tspan><tspan>hits.tsv</tspan></text>
+<text class="t" x="24" y="134" xml:space="preserve"><tspan>repo        ref          commit     date         hits  note</tspan></text>
+<text class="t" x="24" y="153" xml:space="preserve"><tspan>legacy-app  origin/main  47d3436    2026-12-06     18</tspan></text>
+<text class="t" x="24" y="191" xml:space="preserve"><tspan>rule               kind         hits  repos</tspan></text>
+<text class="t" x="24" y="210" xml:space="preserve"><tspan>HASH_MD5           weak            1      1</tspan></text>
+<text class="t" x="24" y="229" xml:space="preserve"><tspan>HASH_SHA1          weak            1      1</tspan></text>
+<text class="t" x="24" y="248" xml:space="preserve"><tspan>HASH_OTHER         inventory       2      1</tspan></text>
+<text class="t" x="24" y="267" xml:space="preserve"><tspan>CIPHER_NOIV        weak            1      1</tspan></text>
+<text class="t" x="24" y="286" xml:space="preserve"><tspan>CIPHER_ALGO        review          1      1</tspan></text>
+<text class="t" x="24" y="305" xml:space="preserve"><tspan>ECB                weak            1      1</tspan></text>
+<text class="t" x="24" y="324" xml:space="preserve"><tspan>RSA                review          3      1</tspan></text>
+<text class="t" x="24" y="343" xml:space="preserve"><tspan>KEY_SIZE           review          1      1</tspan></text>
+<text class="t" x="24" y="362" xml:space="preserve"><tspan>MATH_RANDOM        review          1      1</tspan></text>
+<text class="t" x="24" y="381" xml:space="preserve"><tspan>JWT_DECODE         review          1      1</tspan></text>
+<text class="t" x="24" y="400" xml:space="preserve"><tspan>JWT_SIGN           inventory       1      1</tspan></text>
+<text class="t" x="24" y="419" xml:space="preserve"><tspan>TLS_OFF            weak            1      1</tspan></text>
+<text class="t" x="24" y="438" xml:space="preserve"><tspan>PRIVKEY            weak            1      1</tspan></text>
+<text class="t" x="24" y="457" xml:space="preserve"><tspan>SECRET_DEFAULT     weak            1      1</tspan></text>
+<text class="t" x="24" y="476" xml:space="preserve"><tspan>HARD_KEY           weak            1      1</tspan></text>
+<text class="t" x="24" y="495" xml:space="preserve"><tspan>no hits from 41 rule(s): HMAC_WEAK, MD5_LIB, MD5_CALL, HASH_NAME, CRYPTOJS_WEAK, CRYPTOJS_AES, </tspan><tspan class="d">…</tspan></text>
+<text class="t" x="24" y="533" xml:space="preserve"><tspan>Raw hits are leads, not findings. Read each one in context before reporting it.</tspan></text>
+<text class="t" x="24" y="571" xml:space="preserve"><tspan class="p">$ </tspan><tspan class="c">grep -w weak hits.tsv | cut -f2,4- | column -ts $'\t'</tspan></text>
+<text class="t" x="24" y="590" xml:space="preserve"><tspan>HASH_MD5        src/accounts.js  7   return crypto.createHash('md5').update(password).digest('hex');</tspan></text>
+<text class="t" x="24" y="609" xml:space="preserve"><tspan>HASH_SHA1       src/accounts.js  12  return crypto.createHash('sha1').update(email).digest('hex');</tspan></text>
+<text class="t" x="24" y="628" xml:space="preserve"><tspan>SECRET_DEFAULT  src/config.js    4   const VAULT_KEY = process.env.VAULT_KEY || '&lt;redacted:17&gt;';</tspan></text>
+<text class="t" x="24" y="647" xml:space="preserve"><tspan>HARD_KEY        src/config.js    7   const SESSION_SECRET = '&lt;redacted:22&gt;';</tspan></text>
+<text class="t" x="24" y="666" xml:space="preserve"><tspan>TLS_OFF         src/http.js      6   const agent = new https.Agent({ rejectUnauthorized: false });</tspan></text>
+<text class="t" x="24" y="685" xml:space="preserve"><tspan>CIPHER_NOIV     src/vault.js     10  const cipher = crypto.createCipher('des-ecb', VAULT_KEY);</tspan></text>
+<text class="t" x="24" y="704" xml:space="preserve"><tspan>ECB             src/vault.js     10  const cipher = crypto.createCipher('des-ecb', VAULT_KEY);</tspan></text>
+<text class="t" x="24" y="723" xml:space="preserve"><tspan>PRIVKEY         tls/server.key   1   -----BEGIN RSA PRIVATE KEY-----</tspan></text>
+</svg>

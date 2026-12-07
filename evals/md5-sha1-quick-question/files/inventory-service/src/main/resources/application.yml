@@ -1,0 +1,8 @@
+server:
+  port: 8085
+supplier:
+  feed-url: https://feeds.feedlink.example/v1/stock
+  key-id: ${FEEDLINK_KEY_ID}
+  shared-secret: ${FEEDLINK_SHARED_SECRET}
+exports:
+  bucket: inventory-nightly-exports
