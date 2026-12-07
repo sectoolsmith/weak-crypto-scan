@@ -23,8 +23,9 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python: ["3.14"]
         include:
-          # the oldest supported Python. Hosted runners offer it for Linux only.
-          - os: ubuntu-latest
+          # The oldest supported Python. actions/setup-python has 3.9 builds for
+          # Ubuntu 22.04 and 24.04, not for the newer image behind ubuntu-latest.
+          - os: ubuntu-24.04
             python: "3.9"
     defaults:
       run:
