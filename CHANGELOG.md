@@ -2,6 +2,18 @@
 
 Release dates are on the [releases page](../../releases).
 
+## 1.0.1
+
+**Scanner**
+
+- `KEY_SIZE` now flags RSA, DSA and DH keys under 2048 bits. Before, it matched only 512, 768 and 1024, so a 1536-bit key showed up only under the general `RSA` rule.
+- `KEY_SIZE` also flags elliptic curves under 224 bits by name: `secp112*` to `secp192*` (including `secp192r1` / `prime192v1` / P-192), the binary curves `sect113*` to `sect193*`, and `brainpoolP160` / `brainpoolP192`.
+- Sample lines for both, so `--self-test` checks them with each regex engine. Still 56 rules.
+
+**Docs**
+
+- The README and `references/triage.md` describe the new thresholds.
+
 ## 1.0.0
 
 First public release.

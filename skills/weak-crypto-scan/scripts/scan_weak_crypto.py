@@ -36,7 +36,7 @@ import textwrap
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 MAX_LINE = 1500         # longer lines (in bytes) are minified or generated: reported as LONGLINE
 MAX_LABEL = 100000      # longest line the rules are named for
 MAX_TEXT = 400          # characters of the matching line kept in the output
@@ -97,8 +97,8 @@ _RULES = [
      r"MODE_ECB|mode\.ECB|(?i:[-_]ecb)\b"),
     ("RSA", "review", "RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size)",
      r"RSA_PKCS1_PADDING|RSA_NO_PADDING|RSA_PKCS1_OAEP_PADDING|publicEncrypt\(|privateDecrypt\(|privateEncrypt\(|publicDecrypt\(|NodeRSA|node-rsa|modulusLength|generateKeyPair|createDiffieHellman|createECDH|namedCurve|getDiffieHellman\(|<Q>modp\d+<Q>"),
-    ("KEY_SIZE", "review", "RSA / DSA / DH key of 1024 bits or less (modulusLength, key_size, bits, genrsa, ssh-keygen -b, ...). The same numbers show up for other things, so check what is being sized",
-     r"(?i)(modulusLength|key_?size|key_?length|private_key_bits|\bbits)<Q>?\s*[:=]>?\s*(512|768|1024)\b|\b(RSA|DSA|DH)(::|\.)(generate|new|Create)\(\s*(512|768|1024)\b|RSACryptoServiceProvider\(\s*(512|768|1024)\b|GenerateKey\([^,()]{1,40},\s*(512|768|1024)\b|(keyPairGen\w*|kpg|keyGen\w*)\.initialize\(\s*(512|768|1024)\b|\b(genrsa|dhparam|gendh|ssh-keygen)\b.{0,80}?\b(512|768|1024)\b|\brsa:(512|768|1024)\b|createDiffieHellman\(\s*(512|768|1024)\b"),
+    ("KEY_SIZE", "review", "RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized",
+     r"(?i)(modulusLength|key_?size|key_?length|private_key_bits|\bbits)<Q>?\s*[:=]>?\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\b(RSA|DSA|DH)(::|\.)(generate|new|Create)\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|RSACryptoServiceProvider\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|GenerateKey\([^,()]{1,40},\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|(keyPairGen\w*|kpg|keyGen\w*)\.initialize\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\b(genrsa|dhparam|gendh|ssh-keygen)\b.{0,80}?\b([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\brsa:([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|createDiffieHellman\(\s*([5-9]\d\d|1\d{3}|20[0-3]\d|204[0-7])\b|\b(secp1\d\d[rk][12]|sect1\d\d[rk][12]|prime192v[123]|brainpoolP(160|192)[rt]1|P-192)\b"),
     ("SIGN", "inventory", "createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm)",
      r"create(Sign|Verify)\(|crypto\.(sign|verify)\("),
     ("SIG_ALG_WEAK", "weak", "signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1')",
@@ -1115,8 +1115,16 @@ _SAMPLES = [  # (rule, lines that must match, lines that must not)
     ("KEY_SIZE", ["crypto.generateKeyPairSync('rsa', { modulusLength: 1024 })",
                   "key = rsa.generate_private_key(public_exponent=65537, key_size=1024)", "openssl genrsa -out key.pem 1024",
                   "priv, err := rsa.GenerateKey(rand.Reader, 1024)", "'private_key_bits' => 1024,",
-                  "ssh-keygen -t rsa -b 1024 -f id_rsa"],
-     ["crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })", "key_size=4096", "ssh-keygen -t ed25519 -f id_ed25519"]),
+                  "ssh-keygen -t rsa -b 1024 -f id_rsa",
+                  "crypto.generateKeyPairSync('rsa', { modulusLength: 1536 })", "openssl dhparam -out dh.pem 1536",
+                  "key = rsa.generate_private_key(public_exponent=65537, key_size=2047)",
+                  "crypto.generateKeyPairSync('ec', { namedCurve: 'secp192r1' })", "key = ec.generate_private_key(ec.SECP192R1())",
+                  'kpg.initialize(new ECGenParameterSpec("prime192v1"));', "ssl_ecdh_curve secp160r1;",
+                  "var curve = ECCurve.NamedCurves.brainpoolP160r1;", "const curve = 'P-192';"],
+     ["crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })", "key_size=4096", "ssh-keygen -t ed25519 -f id_ed25519",
+      "crypto.generateKeyPairSync('rsa', { modulusLength: 3072 })", "openssl genrsa -out key.pem 20480",
+      "crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' })", "key = ec.generate_private_key(ec.SECP384R1())",
+      "ssl_ecdh_curve X25519:secp256r1;", "const curve = 'P-256';", "const curve = 'secp224r1';", "const curve = 'secp256k1';"]),
     ("SIGN", ["crypto.createSign('RSA-SHA1')"], []),
     ("SIG_ALG_WEAK", ["const signer = crypto.createSign('RSA-SHA1')", 'Signature sig = Signature.getInstance("SHA1withRSA");',
                       "signatureAlgorithm: 'sha1',", "oauth_signature_method: 'HMAC-SHA1',",

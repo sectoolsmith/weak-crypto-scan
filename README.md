@@ -80,7 +80,7 @@ Then ask in your own words, for example: "Go through this service and tell me wh
 | Randomness | `Math.random()`, Python `random`, `rand()`, UUID v1 or timestamps used as tokens, OTPs or codes |
 | JWT | tokens read without verification, the `none` algorithm, no algorithm allow-list, expiry checks switched off |
 | Signatures | SHA-1 or MD5 based signature algorithms, signatures compared with `==` |
-| Public-key crypto | RSA padding, keys of 1024 bits or less |
+| Public-key crypto | RSA padding, RSA / DSA / DH keys under 2048 bits, elliptic curves under 224 bits |
 | Transport | TLS verification switched off, old protocol versions, SSH host-key checking switched off |
 | Inventory | where hashing, encryption, signing, key exchange and JWT handling happen: the starting point for a crypto-agility or post-quantum readiness inventory |
 
@@ -258,7 +258,7 @@ Each rule has a kind, which says how much reading a hit needs.
 | `CIPHER_ALGO` | review | cipher name in a string literal (des, 3des, rc4, blowfish, aes-*-ecb/cbc/gcm, ...) |
 | `ECB` | weak | ECB mode |
 | `RSA` | review | RSA padding constants, public/private encrypt calls, key generation, DH / ECDH (check padding and key size) |
-| `KEY_SIZE` | review | RSA / DSA / DH key of 1024 bits or less (modulusLength, key_size, bits, genrsa, ssh-keygen -b, ...). The same numbers show up for other things, so check what is being sized |
+| `KEY_SIZE` | review | RSA / DSA / DH key under 2048 bits, or an elliptic curve under 224 bits (modulusLength, key_size, bits, genrsa, ssh-keygen -b, secp192r1, prime192v1, P-192, ...). The same numbers show up for other things, so check what is being sized |
 | `SIGN` | inventory | createSign / createVerify / crypto.sign / crypto.verify (check the digest algorithm) |
 | `SIG_ALG_WEAK` | weak | signature or MAC algorithm built on SHA-1 or MD5, named in a string or identifier (RSA-SHA1, SHA1withRSA, HMAC-SHA1, xmldsig rsa-sha1, signatureAlgorithm: 'sha1') |
 | `KDF` | review | password hashing and key derivation: pbkdf2, scrypt, argon2, bcrypt cost / salt rounds, PBEKeySpec, SecretKeyFactory, *PasswordEncoder, Rfc2898DeriveBytes (check the algorithm and the work factor) |

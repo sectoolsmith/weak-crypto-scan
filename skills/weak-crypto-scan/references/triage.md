@@ -209,7 +209,7 @@ What `decode` means depends on the library. In `jsonwebtoken` (Node) and java-jw
 
 - **Padding**: `RSA_PKCS1_PADDING` for *encryption* is exposed to Bleichenbacher-style attacks when an attacker can submit ciphertexts and observe errors; prefer OAEP. For *signatures*, PKCS#1 v1.5 is still acceptable and PSS is preferred for new work. `RSA_NO_PADDING` is a finding wherever it encrypts or signs application data.
 - **`privateEncrypt` / `publicDecrypt`** used as a home-made signature: replace with a real signature API.
-- **Key size** (`KEY_SIZE`): RSA, DSA or DH at 1024 bits or below is a finding; 2048 is today's floor and 3072 or more is the usual choice for keys meant to last. The rule also matches unrelated sizes (a PBKDF2 output length written as `keySize: 512 / 32`, buffer sizes), so check what is being sized.
+- **Key size** (`KEY_SIZE`): RSA, DSA or DH below 2048 bits is a finding (NIST has disallowed these sizes for years); 2048 is today's floor and 3072 or more is the usual choice for keys meant to last. The rule also flags named curves below 224 bits (`secp160*`, `secp192r1` / `prime192v1` / P-192, `sect163*`, `brainpoolP160` / `brainpoolP192`), which are findings too. The rule also matches unrelated sizes (a PBKDF2 output length written as `keySize: 512 / 32`, buffer sizes), so check what is being sized.
 - **Named DH groups**: `modp1`, `modp2` and `modp5` are too small.
 - **Curves** (`namedCurve`): `prime256v1` / P-256, P-384, X25519 and Ed25519 are fine. Flag anything below 224 bits and unusual curves.
 
