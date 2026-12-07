@@ -12,7 +12,7 @@
 <circle cx="62" cy="17" r="6" fill="#27c93f"/>
 <text class="t b" x="435" y="21" text-anchor="middle">demo/legacy-app, a small project that is vulnerable on purpose</text>
 <text class="t" x="24" y="58" xml:space="preserve"><tspan class="p">$ </tspan><tspan class="c">python3 scan_weak_crypto.py legacy-app --out hits.tsv</tspan></text>
-<text class="t" x="24" y="77" xml:space="preserve"><tspan>weak-crypto scan 1.0.0   engine=git   rules=56   redaction=on</tspan></text>
+<text class="t" x="24" y="77" xml:space="preserve"><tspan>weak-crypto scan 1.0.1   engine=git   rules=56   redaction=on</tspan></text>
 <text class="t" x="24" y="96" xml:space="preserve"><tspan>targets: 1 scanned, 0 skipped, 0 failed   raw hits: 18   output: </tspan><tspan class="d">…/</tspan><tspan>hits.tsv</tspan></text>
 <text class="t" x="24" y="134" xml:space="preserve"><tspan>repo        ref          commit     date         hits  note</tspan></text>
 <text class="t" x="24" y="153" xml:space="preserve"><tspan>legacy-app  origin/main  47d3436    2026-12-06     18</tspan></text>
