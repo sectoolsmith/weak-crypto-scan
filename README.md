@@ -134,7 +134,7 @@ python3 skills/weak-crypto-scan/scripts/scan_weak_crypto.py ~/work/services --ou
 `PATH` can be a repository, a folder that holds many repositories (they are found up to four levels down), a folder inside a repository, or a plain folder. By default each repository is scanned at its remote's default branch as the clone last fetched it, because that is the code that ships and local checkouts are often on another branch. The summary says so when a clone has not heard from its remote for more than a week; `--fetch` brings it up to date first.
 
 ```text
-weak-crypto scan 1.0.1   engine=git   rules=56   redaction=on
+weak-crypto scan 1.0.2   engine=git   rules=56   redaction=on
 targets: 3 scanned, 0 skipped, 0 failed   raw hits: 18   output: /tmp/weak-crypto-findings.tsv
 
 repo           ref          commit     date         hits  note
@@ -214,7 +214,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Get the scanner
-        run: curl -fsSLo "$RUNNER_TEMP/scan.py" https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.1/skills/weak-crypto-scan/scripts/scan_weak_crypto.py
+        run: curl -fsSLo "$RUNNER_TEMP/scan.py" https://raw.githubusercontent.com/sectoolsmith/weak-crypto-scan/v1.0.2/skills/weak-crypto-scan/scripts/scan_weak_crypto.py
       - name: Weak-crypto hits that this pull request adds
         run: |
           python3 "$RUNNER_TEMP/scan.py" . --ref "origin/$GITHUB_BASE_REF" --out "$RUNNER_TEMP/base.tsv" > /dev/null
