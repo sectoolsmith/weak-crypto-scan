@@ -2,6 +2,17 @@
 
 Release dates are on the [releases page](../../releases).
 
+## 1.0.2
+
+**Scanner**
+
+- When git cannot read a file of the commit that is scanned, the repository is now `FAILED` with both engines, with exit code 1. The usual case is a partial clone (`git clone --filter=blob:none`) on a machine that cannot reach the remote: git downloads a file's content when it is first read, and that download fails.
+- Before, the built-in engine (`--engine python`, and the default where git has no PCRE support) passed over such a file and reported the repository as scanned, without the hits of that file. In a partial clone that could not reach its remote, the run could also end in a Python traceback, with no summary and no output file; the results of the other repositories in the run were then lost with it.
+- The default engine failed such a repository only where `git grep` itself ended with an error. Where `git grep` names a file it cannot read and carries on, as it does when an object is missing from a damaged repository, the repository counted as scanned. It is `FAILED` now.
+- Two more cases in the built-in engine are `FAILED` now. With `--worktree`, when git could not list the files on disk, the repository was reported as scanned, without hits: in a repository that git refuses because another user owns it, for example, or with a damaged index file. And when git gave a file's size as a number so large that Python refuses to read it, as it does for some damaged objects, the run ended in a Python traceback.
+- Where git gives the reason for a `FAILED` repository, the reason shown is now one line: git's `fatal:` line, or else its `error:` line. Where git answers that a file's object is missing, the reason of the built-in engine names the file and the object instead. Before, the reason was whatever git wrote first, which could be a warning or several lines. A regex limit that git reported after a warning was then not recognised, and the repository failed where the built-in engine should have taken over. In the summary's table, control characters are now shown as `?`: a reason can name a file, and a file name can hold them.
+- `--self-test` checks both engines on a commit that lists a file whose object is missing. `tests/smoke_test.py` also checks partial clones that can and cannot reach their remote, a complete repository about which git reports other errors, a damaged object and a damaged index file, and what each engine makes of answers from git that are cut short or garbled.
+
 ## 1.0.1
 
 **Scanner**

@@ -4,7 +4,7 @@ description: Find weak, legacy or misused cryptography in source code. Covers MD
 license: MIT
 compatibility: Needs git and Python 3.9 or newer on the machine that holds the code. No other dependencies and no network access. Works on macOS, Linux and Windows.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Weak-crypto scan

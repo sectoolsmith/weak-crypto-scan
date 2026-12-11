@@ -36,7 +36,7 @@ import textwrap
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 MAX_LINE = 1500         # longer lines (in bytes) are minified or generated: reported as LONGLINE
 MAX_LABEL = 100000      # longest line the rules are named for
 MAX_TEXT = 400          # characters of the matching line kept in the output
@@ -657,6 +657,28 @@ def _glob_escape(s):
     return re.sub(r"([*?\[\]\\])", r"\\\1", s)
 
 
+def _why(said, otherwise):
+    """git's reason for a failure, from its standard error: the first "fatal:" line, or else the last "error:" line.
+
+    A download that git starts writes its own "fatal:" line before git's, and that one says more. An "error:"
+    line that git writes when it starts, about a stale entry in objects/info/alternates for example, comes
+    before the one about what failed.
+    """
+    lines = [s.strip() for s in said.decode("utf8", "replace").split("\n")]
+    for word, found in (("fatal:", lines), ("error:", lines[::-1])):
+        for s in found:
+            if s.startswith(word):
+                return s[:200]
+    return otherwise
+
+
+def _ended(r, name):
+    """Why a git command failed, in one line: the signal that killed it, or else git's reason, or else its exit code."""
+    if r.returncode < 0:
+        return "git %s was killed by signal %d" % (name, -r.returncode)
+    return _why(r.stderr, "git %s failed with exit code %d" % (name, r.returncode))
+
+
 def _lines_git(t, excludes, timeout, pack):
     cmd = ["git", "-C", t.cwd, "grep", "--no-color", "-z", "-nI", "-P"]
     if t.mode == "worktree":
@@ -674,7 +696,16 @@ def _lines_git(t, excludes, timeout, pack):
     except subprocess.TimeoutExpired:
         raise ScanError("timed out after %ds" % timeout)
     if r.returncode not in (0, 1):
-        raise ScanError((r.stderr.decode("utf8", "replace").strip().split("\n") or ["git grep failed"])[0][:200])
+        raise ScanError(_ended(r, "grep"))
+    # git grep carries on after an object it cannot read, and its exit code does not show it. It only writes
+    # "error: '<commit>:<file>': unable to read <object>". A commit that cannot be read in full fails; it is not
+    # scanned in part. Other "error:" lines do not mean that a file was left out: git writes one about a stale
+    # entry in objects/info/alternates or a damaged commit-graph file, for example, and still reads every file.
+    # With git's tracing on, a copy of that line with the time in front comes first: git's own line is shown.
+    note = rb"^%s.*': unable to read [0-9a-f]{40,64}\r?$"
+    unread = re.search(note % b"error: ", r.stderr, re.M) or re.search(note % b"", r.stderr, re.M)
+    if unread:
+        raise ScanError(unread.group(0).decode("utf8", "replace").strip()[:200])
     head = (t.sha + ":").encode() if t.mode == "ref" else b""
     for rec in r.stdout.split(b"\n"):
         parts = rec.split(b"\0", 2)
@@ -726,14 +757,30 @@ def _walk(top, skip=lambda rel: False):
                 yield rel + f, full
 
 
+def _stop(proc):
+    """End a git process that is fed through a pipe, in whatever state it is. Safe to call twice."""
+    for step in (proc.kill, proc.stdin.close, proc.stdout.close, proc.wait):
+        try:
+            step()
+        except OSError:     # closing the pipe to a process that has ended can report a broken pipe
+            pass
+
+
 def _files_python(t, skip):
-    """Yield (path, reader) for every file to look at. reader() returns bytes or None."""
+    """Yield (path, reader) for every file to look at.
+
+    reader() returns bytes, or None for a file on disk that cannot be opened. For a file that git lists at a
+    commit and then does not hand over in full it raises ScanError: such a file is never passed over. When git
+    cannot list the files at all, ScanError is raised before the first one.
+    """
     if t.mode == "plain":
         for rel, full in _walk(t.cwd, skip):
             yield rel, lambda full=full: _read(full)
         return
     if t.mode == "worktree":
         r = _git(t.cwd, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", t.prefix or ".")
+        if r.returncode != 0:               # without git's list of the files, nothing would be looked at
+            raise ScanError(_ended(r, "ls-files"))
         for name in sorted(set(r.stdout.decode("utf8", "replace").split("\0"))):
             full = os.path.join(t.cwd, name)
             if name and not skip(name[len(t.prefix):]) and os.path.isfile(full) and not os.path.islink(full):
@@ -741,7 +788,7 @@ def _files_python(t, skip):
         return
     r = _git(t.cwd, "ls-tree", "-r", "-z", t.sha, "--", t.prefix or ".")
     if r.returncode != 0:
-        raise ScanError(r.stderr.decode("utf8", "replace").strip()[:200])
+        raise ScanError(_ended(r, "ls-tree"))
     blobs = []
     for rec in r.stdout.split(b"\0"):
         meta, _, name = rec.partition(b"\t")
@@ -750,25 +797,56 @@ def _files_python(t, skip):
             name = name.decode("utf8", "replace")
             if not skip(name[len(t.prefix):]):
                 blobs.append((name, bits[2]))
-    proc = subprocess.Popen(["git", "-C", t.cwd, "cat-file", "--batch"], stdin=subprocess.PIPE,
-                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=_GIT_ENV)
     try:
-        for name, sha in blobs:
-            def read(sha=sha):
+        said = tempfile.TemporaryFile()     # what git says goes to a file: a pipe that nobody empties would stop git
+    except OSError:                         # no folder for temporary files: scan all the same, without git's words
+        said = None
+    proc = None
+    try:
+        proc = subprocess.Popen(["git", "-C", t.cwd, "cat-file", "--batch"], stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=said or subprocess.DEVNULL, env=_GIT_ENV)
+
+        def read(name, sha):
+            absent, size = False, None
+            try:
                 proc.stdin.write(sha + b"\n")
                 proc.stdin.flush()
                 head = proc.stdout.readline().split()
-                if len(head) != 3:
-                    return None
-                data = proc.stdout.read(int(head[2]))
-                proc.stdout.read(1)
-                return data
-            yield name, read
+                if len(head) == 3 and head[2].isdigit():    # "<object> blob <size>", the content, a newline
+                    size = int(head[2])
+                    data = proc.stdout.read(size)
+                    if len(data) == size and proc.stdout.read(1) == b"\n":
+                        return data
+                absent = head[1:] == [b"missing"]           # "<object> missing": git runs on, and does not have it
+            except (OSError, ValueError):                   # the pipe is broken or closed: git has ended
+                pass
+            except (OverflowError, MemoryError):            # more than memory holds: some damaged objects have such a size
+                _stop(proc)
+                raise ScanError("%s is too large to read%s"
+                                % (name, "" if size is None else ": git gives its size as %d bytes" % size))
+            _stop(proc)
+            # Without this file the commit is not scanned. When git ended, or answered something else, it wrote
+            # the reason: git 2.39 ends like that when a partial clone cannot reach its remote. When it answered
+            # "missing", what it wrote need not be about this file, so the file is named instead.
+            why = b""
+            if said and not said.closed and not absent:
+                # The reason is at the end of what git wrote. Every line that begins in the last 100,000 bytes is
+                # looked at: one byte more is read, and what comes before the first newline is left out, which is
+                # the end of a line that began earlier.
+                start = said.seek(max(0, said.seek(0, 2) - 100001))
+                why = said.read()
+                if start:
+                    why = why.partition(b"\n")[2]
+            what = "git cannot read %s (object %s)" if absent else "git gave no complete answer for %s (object %s)"
+            raise ScanError(_why(why, what % (name, sha.decode("ascii", "replace"))))
+
+        for name, sha in blobs:
+            yield name, lambda name=name, sha=sha: read(name, sha)
     finally:
-        proc.stdin.close()
-        proc.kill()
-        proc.stdout.close()
-        proc.wait()
+        if proc:
+            _stop(proc)
+        if said:
+            said.close()
 
 
 def _lines_python(t, excludes, timeout, pack):
@@ -909,7 +987,10 @@ def print_summary(targets, rows, engine, redact, out_path, pack, w):
     for t in sorted(targets, key=lambda t: t.name):
         hits = "%5d" % t.hits if t.status == "ok" else "%5s" % "-"
         note = t.note if t.status == "ok" else ("%s: %s" % (t.status.upper(), t.note))
-        w(("%-*s  %-*s  %-9s  %-10s  %s  %s" % (width, t.name, refw, t.ref, t.short, t.date, hits, note)).rstrip())
+        row = "%-*s  %-*s  %-9s  %-10s  %s  %s" % (width, t.name, refw, t.ref, t.short, t.date, hits, note)
+        # One line for each repository. The reason of a failure can name a file, and a file name can hold control
+        # characters, which a terminal would act on: each is shown as "?".
+        w(re.sub(r"[\x00-\x1f\x7f-\x9f]", "?", row).rstrip())
     w("")
     count = collections.Counter(r[1] for r in rows)
     repos = collections.defaultdict(set)
@@ -1425,6 +1506,28 @@ def self_test(w):
             if notes != want:
                 fails.append("stale-clone note: got %s" % notes)
             w("%-4s stale-clone note (never fetched, just fetched, fetched long ago)" % ("FAIL" if notes != want else "ok"))
+
+            # A commit that lists a file whose object git does not have, as in a damaged repository, or in a
+            # partial clone that cannot reach its remote. No engine may pass over the file and call the rest a scan.
+            def fed(data, *a):
+                r = subprocess.run(["git", "-C", repo, "-c", "user.name=selftest", "-c", "user.email=selftest@example.invalid"]
+                                   + list(a), input=data, capture_output=True, env=_GIT_ENV)
+                if r.returncode != 0:
+                    raise ScanError("git %s: %s" % (a[0], r.stderr.decode("utf8", "replace").strip()[:200]))
+                return _out(r)
+            absent = fed(b"an object that is never stored\n", "hash-object", "--stdin")
+            listing = _git(repo, "ls-tree", "HEAD").stdout + ("100644 blob %s\tabsent.js\n" % absent).encode()
+            holed = fed(b"", "commit-tree", "-m", "selftest", fed(listing, "mktree", "--missing"))
+            passed = []
+            for eng in engines:
+                try:
+                    scan_target(resolve(discover([repo], False, True)[0], holed, False), eng, DEFAULT_EXCLUDES, True, 300)
+                    passed.append(eng)
+                except ScanError:
+                    pass
+            if passed:
+                fails.append("a file that git cannot read was passed over (engine: %s)" % ", ".join(passed))
+            w("%-4s a file git cannot read fails the target (simulated)" % ("FAIL" if passed else "ok"))
     except ScanError as e:
         fails.append(str(e))
         w("FAIL %s" % e)

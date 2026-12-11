@@ -11,7 +11,7 @@ Only the latest release is supported.
 ## What counts as a vulnerability here
 
 - The scanner runs code or commands that come from what it scans: file contents, file names, branch names.
-- The scanner writes anywhere other than the output file it was given and its own temporary folder.
+- The scanner writes anywhere other than the output file it was given and its own temporary files and folders.
 - The scanner changes a repository it scans. It is meant to read only. With `--fetch` it runs `git fetch origin`, which updates remote-tracking refs and nothing else.
 
 ## What does not
