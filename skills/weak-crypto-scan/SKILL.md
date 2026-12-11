@@ -2,7 +2,7 @@
 name: weak-crypto-scan
 description: Find weak, legacy or misused cryptography in source code. Covers MD5 and SHA-1, DES / 3DES / RC4 / ECB, hardcoded keys and static IVs, Math.random and other non-cryptographic random values used for tokens and OTPs, unverified or none-algorithm JWTs, switched-off TLS verification, SHA-1 signatures, small RSA keys and weak password hashing. Bundles a fast regex scanner that reads any branch of one or many git repositories straight from git, without checking anything out, plus a triage method that turns its raw hits into verified findings. Use this skill whenever the user asks for a crypto audit, a check for weak or old encryption or hashing, a cryptography inventory, a crypto-agility or post-quantum readiness inventory, a sweep for hardcoded keys, a JWT, TLS or password-hashing review, or asks something like "are we still using MD5, SHA-1 or DES anywhere", for one repo, a folder of repos or a whole organisation, even when they never say the word cryptography.
 license: MIT
-compatibility: Needs git and Python 3.9 or newer on the machine that holds the code. No other dependencies and no network access. Works on macOS, Linux and Windows.
+compatibility: Needs git and Python 3.9 or newer on the machine that holds the code. No other dependencies. The scanner makes no network connection of its own. Git contacts a remote only with --fetch or in a partial clone, where it downloads file contents while the scan reads them. Works on macOS, Linux and Windows.
 metadata:
   version: "1.0.2"
 ---

@@ -114,7 +114,7 @@ Use `.claude/skills/` inside a project instead to share it with everyone who wor
 
 Download `weak-crypto-scan.skill` from the latest release, or zip the `skills/weak-crypto-scan` folder yourself, and upload it in the Skills section of the app's settings. The skill has to run where the code is, so it is most useful in a session that can reach your repositories.
 
-**Requirements:** git and Python 3.9 or newer. No other dependencies and no network access.
+**Requirements:** git and Python 3.9 or newer. No other dependencies. The scanner makes no network connection of its own; git contacts a remote in the two cases named under [Does my code leave my machine?](#questions).
 
 ## Use it with Claude
 
@@ -341,7 +341,7 @@ If you find a secret shape that the masking misses, please open an issue with a 
 
 **Can Claude not do this without a skill?** On small projects, mostly yes. In the first test round (three cases, one run each) Claude found nearly every planted weakness on its own: 30 of 32 checks passed without the skill and 31 with it, which is within noise, and in two places the runs without the skill dug deeper. The one check that separated them was about secrets: the report written without the skill quoted the first characters of two hardcoded values, and the one written with it gave file and line only. What the skill is for is the part small samples cannot show: a scanner that covers a hundred repositories at the branch that ships, values masked before they reach a report or the agent's context, one method for what counts as a finding, and the same report structure every time.
 
-**Does my code leave my machine?** Not through the scanner. It makes no network calls, except `git fetch` to your own remote when you pass `--fetch`. An AI agent is different: what it reads goes to its model provider, as with any other task you give it. That is why the scanner masks secret-looking values in its output, and why `--mask` exists for reading a flagged file without the values in it.
+**Does my code leave my machine?** Not through the scanner. It makes no network connection of its own and sends your code nowhere. Git contacts a remote in two cases, and both are downloads. With `--fetch`, git fetches from each repository's `origin`. For a submodule whose repository the clone holds, it also fetches from the submodule's own remote when the settings for that say so, in your git configuration or in the repository's `.gitmodules` file; by default that is when the fetched commits point the submodule at a commit it does not have yet. In a partial clone (`git clone --filter=blob:none`), git downloads what the clone does not hold yet, usually file contents, while the scan reads it, and keeps it in the clone; if git cannot get it, that repository is reported as `FAILED`. An AI agent is different: what it reads goes to its model provider, as with any other task you give it. That is why the scanner masks secret-looking values in its output, and why `--mask` exists for reading a flagged file without the values in it.
 
 **Why regular expressions and not a parser?** A regex pass needs no build, no language toolchain and no checkout, so it runs on any commit of any repository within seconds. The price is that it cannot follow data and that it matches harmless code. The other half of this repository exists to pay that price.
 

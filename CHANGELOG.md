@@ -13,6 +13,10 @@ Release dates are on the [releases page](../../releases).
 - Where git gives the reason for a `FAILED` repository, the reason shown is now one line: git's `fatal:` line, or else its `error:` line. Where git answers that a file's object is missing, the reason of the built-in engine names the file and the object instead. Before, the reason was whatever git wrote first, which could be a warning or several lines. A regex limit that git reported after a warning was then not recognised, and the repository failed where the built-in engine should have taken over. In the summary's table, control characters are now shown as `?`: a reason can name a file, and a file name can hold them.
 - `--self-test` checks both engines on a commit that lists a file whose object is missing. `tests/smoke_test.py` also checks partial clones that can and cannot reach their remote, a complete repository about which git reports other errors, a damaged object and a damaged index file, and what each engine makes of answers from git that are cut short or garbled.
 
+**Docs**
+
+- The README, `SKILL.md` and `SECURITY.md` say when git contacts a remote during a scan: with `--fetch`, which the README named already, and in a partial clone. The README and `SECURITY.md` also say what that changes in the clone. Before, the README and `SKILL.md` said "no network access".
+
 ## 1.0.1
 
 **Scanner**
